@@ -36,7 +36,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-o
 #live>*{pointer-events:auto}
 #live .top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--ink);font-weight:600}
 #live .bot{background:#0b3b3ee8;border-radius:22px;padding:18px 20px;max-width:640px;width:100%;margin:0 auto}
-#nm{font-size:28px}#ctl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#ctl button{padding:10px 4px;grid-column:span 2}#ctl #next,#ctl #stop{grid-column:span 3}#tune{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) auto}#press{min-height:84px;border-radius:22px;background:var(--hot);border-color:var(--hot);color:#2a0f02;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none}#press.in{background:#ffd0b4}#ctl[hidden],#tune[hidden]{display:none}#tx{margin-top:4px;min-height:3.1em;font-size:17px}
+#nm{font-size:28px}#ctl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#ctl button{padding:10px 4px;grid-column:span 2}#ctl:not(:has(#talk:not([hidden]))) #next,#ctl:not(:has(#talk:not([hidden]))) #stop{grid-column:span 3}#talk[aria-pressed=true]{background:var(--hot);color:#2a0f02}#tune{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) auto}#press{min-height:84px;border-radius:22px;background:var(--hot);border-color:var(--hot);color:#2a0f02;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none}#press.in{background:#ffd0b4}#ctl[hidden],#tune[hidden]{display:none}#tx{margin-top:4px;min-height:3.1em;font-size:17px}
 #tip{color:#ffc2a3;font-weight:600;min-height:1.55em}
 #bar{height:6px;border-radius:9px;background:#2c6b6b;margin:12px 0;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--hot)}
 body.on{overflow:hidden}body.on #stage{position:fixed;inset:0;height:100%;z-index:9}
@@ -50,7 +50,7 @@ body.cam #live .top{color:#fff;text-shadow:0 1px 4px #000}
     <div class="bot">
       <h2 id="nm"></h2><p id="tx"></p><p id="tip" role="status"></p>
       <div id="bar"><i></i></div>
-      <div class="row" id="ctl"><button id="slow" type="button" data-t="slow">Slower</button><button id="pause" type="button"></button><button id="fast" type="button" data-t="fast">Faster</button><button id="next" type="button" data-t="next">Next move</button><button id="stop" type="button" data-t="stop">End</button></div>
+      <div class="row" id="ctl"><button id="slow" type="button" data-t="slow">Slower</button><button id="pause" type="button"></button><button id="fast" type="button" data-t="fast">Faster</button><button id="next" type="button" data-t="next">Next move</button><button id="talk" type="button" data-t="talk">Speak</button><button id="stop" type="button" data-t="stop">End</button></div>
       <div id="tune" hidden><button id="press" type="button"></button><button id="skip" type="button" data-t="skip">Skip</button></div>
     </div>
   </div>
@@ -77,18 +77,24 @@ body.cam #live .top{color:#fff;text-shadow:0 1px 4px #000}
   <div><p style="font-weight:600;margin-bottom:8px" data-t="hardQ">How hard was it?</p>
   <div class="row" id="hard"><button type="button" data-h="easy" data-t="easy">Too easy</button><button type="button" data-h="right" data-t="rightx">About right</button><button type="button" data-h="much" data-t="much">Too much</button></div>
   <p id="hardMsg" role="status" style="margin-top:10px;max-width:60ch"></p></div>
+  <div><p style="font-weight:600;margin-bottom:8px" data-t="loudQ">How was the sound?</p>
+  <div class="row" id="loudR"><button type="button" data-l="loud" data-t="loud">Too loud</button><button type="button" data-l="soundOk" data-t="soundOk">Right</button><button type="button" data-l="low" data-t="low">Too quiet</button></div><p id="loudMsg" role="status" style="margin-top:10px"></p></div>
+  <div id="clip" hidden><video id="cv" controls playsinline style="width:min(280px,100%);border-radius:16px;display:block;background:#000"></video><div class="row" style="margin-top:12px"><button type="button" id="shareV" data-t="share">Share</button><a id="saveV" data-t="saveV" style="color:inherit;font-weight:600;padding:12px">Save the video</a></div></div>
   <div><p style="font-weight:600;margin-bottom:8px" data-t="postQ">Today’s post</p><p id="post" style="max-width:60ch;white-space:pre-line"></p><button id="copy" type="button" style="margin-top:12px" data-t="copy">Copy the post</button></div>
 </div></section>
 
 <section id="set" class="band"><div class="wide">
   <div class="row" style="grid-column:1/-1"><button class="go" id="go" type="button"></button><button id="goCam" type="button" hidden data-t="goCam">Start with camera feedback</button></div>
   <div><label data-t="long">What do you need now?</label><div id="lens"></div></div>
-  <details id="more"><summary data-t="more">Sound, voice and pace</summary><div style="display:grid;gap:18px;padding-top:16px"><div><label data-t="posQ">Sitting or standing</label><div class="row" id="poss"></div></div>
+  <details id="more"><summary data-t="more">Sound, voice and pace</summary><div style="display:grid;gap:18px;padding-top:16px"><div><label data-t="timesQ">Repeat each move</label><div class="row" id="timesR"></div></div>
+  <div><label data-t="posQ">Sitting or standing</label><div class="row" id="poss"></div></div>
   <div><label data-t="paceQ">Your breathing</label><p id="pace"></p><button id="retune" type="button" style="margin-top:8px" data-t="retune">Measure my breathing</button></div>
   <div><label data-t="sound">Sound behind the voice</label><div class="row" id="snds"></div></div>
   <div><label data-t="guideQ">What guides you</label><div class="row" id="guides"></div></div>
   <div id="vbox"><label data-t="voice">Voice (put your earphones in)</label><div class="row" id="vs"></div></div>
   <div id="vol"><label for="vv" data-t="vv">Voice volume</label><input type="range" id="vv" min="0" max="1" step="0.05"><label for="vb" data-t="vb">Bell volume</label><input type="range" id="vb" min="0" max="1" step="0.05"><label for="vs2" data-t="vs2">Background volume</label><input type="range" id="vs2" min="0" max="1" step="0.05"><label for="vt" data-t="vt">Background: dark to bright</label><input type="range" id="vt" min="0" max="1" step="0.05"><label for="vd" data-t="vd">Background: near to far</label><input type="range" id="vd" min="0" max="1" step="0.05"></div><p id="mix" style="color:var(--sub)"></p><button type="button" id="calm" data-t="calm" style="justify-self:start">Back to the quiet setting</button></div></details>
+  <div id="clipBox" hidden><label style="color:var(--mist);font-weight:600"><input type="checkbox" id="clipOn" style="width:22px;height:22px;accent-color:var(--hot);vertical-align:-5px;margin-right:8px"><span data-t="clipOn">Make a short video of today</span></label><p style="color:var(--sub)" data-t="clipN"></p></div>
+  <p id="talkN" data-t="talkN" style="color:var(--sub);max-width:60ch"></p>
   <p id="note" style="color:var(--sub);max-width:60ch"></p>
 </div></section>
 
@@ -101,6 +107,9 @@ body.cam #live .top{color:#fff;text-shadow:0 1px 4px #000}
 </style>
 <section class="band"><div class="wide">
   <h2 id="streak"></h2><div id="days"></div><p id="tally" style="color:var(--sub)"></p>
+  <style>#two{display:grid;gap:34px 56px;margin-top:34px}@media(min-width:820px){#two{grid-template-columns:1fr 1fr}}.bars{display:flex;align-items:flex-end;gap:5px;height:130px;margin:14px 0 8px}.bars div{flex:1;max-width:34px;text-align:center;font-size:13px;color:var(--sub)}.bars i{display:block;background:var(--hot);border-radius:6px 6px 0 0;margin-top:4px}#rp{width:84px;min-height:46px;font:600 18px Figtree,system-ui;text-align:center;border-radius:14px;border:1.5px solid #4d8a88;background:#083033;color:var(--mist)}</style>
+  <div id="two"><div><h2 data-t="progH">Your progress</h2><p data-t="progB" style="color:var(--sub);margin-top:6px"></p><div class="bars" id="pb"></div><p id="pn"></p></div>
+  <div><h2 data-t="strH">Strength log</h2><div class="row" id="exs" style="margin:14px 0"></div><div class="row"><label for="rp" data-t="push" id="rpl"></label><input id="rp" type="number" min="1" max="200" inputmode="numeric" value="3"><button type="button" id="addSet" data-t="addSet">Add a set</button></div><p id="st" style="margin-top:12px"></p><p id="sn" style="color:var(--sub)"></p></div></div>
 </div></section>
 <style>
 #me{display:grid;gap:18px 40px}@media(min-width:820px){#me{grid-template-columns:1fr 1fr}}
@@ -128,7 +137,7 @@ const $=i=>document.getElementById(i), CAM=!!window.MC_CAMERA;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('desktaichi.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('desktaichi.'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- words ---------- */
-const W={en:{more:'Sound, voice and pace',guideQ:'What guides you',both:'A few words, then the bowl',bells:'Singing bowl only',words:'Words every breath',vv:'Voice volume',vb:'Bowl volume',vs2:'Background volume',vt:'Background: dark to bright',vd:'Background: near to far',calm:'Back to the quiet setting',mix:'Voice {v}% · bowl {b}% · background {s}% · bright {t}% · far {d}%',soft:'Soft',warm:'Warm',xiao:'小晓',tunedS:'Good. We start at your own pace, and slow down little by little.',bellN:'High bell: breathe in. Low bell: breathe out. You can close your eyes.',slow:'Slower',fast:'Faster',skip:'Skip',hardQ:'How hard was it?',easy:'Too easy',rightx:'About right',much:'Too much',posQ:'Sitting or standing',stand:'Standing',sit:'Sitting',paceQ:'Your breathing',retune:'Measure my breathing',
+const W={en:{timesQ:'Repeat each move',x3:'3 times',x5:'5 times',x8:'8 times',feetW:'Feet a little wider.',feetN:'Feet a little closer.',talk:'Speak',heard:'Heard: {x}',notHeard:'I did not catch that. Try: quieter, slower, again, next.',talkN:'Tap Speak and say: quieter, louder, slower, faster, again, next or stop. Add rain, bell or voice to change only one. Your browser turns your speech into text.',loudQ:'How was the sound?',loud:'Too loud',soundOk:'Right',low:'Too quiet',loudOk:'Saved for next time: {m}',progH:'Your progress',progB:'One breath, in seconds',progN:'From {a} s on the first day to {b} s now. {n} repeats so far.',prog0:'After your first session you will see your breath grow here, day by day.',strH:'Strength log',push:'Push-ups',pull:'Pull-ups',squats:'Squats',addSet:'Add a set',setsT:'Today: {x}',setsN:'Best set: {b}. Next: {n}',n1:'one more set of {x}',n2:'try {x} in your first set',n0:'do one easy set',clipOn:'Make a short video of today',clipN:'A few seconds of each move, joined on this device. You choose whether to share it.',share:'Share',saveV:'Save the video',more:'Sound, voice and pace',guideQ:'What guides you',both:'A few words, then the bowl',bells:'Singing bowl only',words:'Words every breath',vv:'Voice volume',vb:'Bowl volume',vs2:'Background volume',vt:'Background: dark to bright',vd:'Background: near to far',calm:'Back to the quiet setting',mix:'Voice {v}% · bowl {b}% · background {s}% · bright {t}% · far {d}%',soft:'Soft',warm:'Warm',xiao:'小晓',tunedS:'Good. We start at your own pace, and slow down little by little.',bellN:'High bell: breathe in. Low bell: breathe out. You can close your eyes.',slow:'Slower',fast:'Faster',skip:'Skip',hardQ:'How hard was it?',easy:'Too easy',rightx:'About right',much:'Too much',posQ:'Sitting or standing',stand:'Standing',sit:'Sitting',paceQ:'Your breathing',retune:'Measure my breathing',
 pace:'In {i} s, out {o} s. Knee bend: step {l} of 6.',paceNo:'Not measured yet. We do it together before your first session.',meH:'Make it you',man:'Man',woman:'Woman',photo:'Put your own face on the figure',noface:'Remove the photo',photoN:'Pick a photo that looks straight at the camera, then drag and zoom until the face fills the oval. It stays in this browser and is not sent anywhere.',
 tuneH:'First, your own breathing',tuneT:'Breathe the way you normally do. Hold the button while you breathe in. Let go while you breathe out. Four breaths.',press0:'Hold while you breathe in',press1:'Let go to breathe out',tuneN:'Breath {n} of 4',tuned:'In {i} seconds, out {o} seconds. We start at your pace and slow down little by little.',
 watch:'Watch first',withb:'Now with your breath',slowU:'I will slow down to match you.',
@@ -141,7 +150,7 @@ noteCam:'With camera feedback, stand your phone or laptop on the desk so it sees
 load:'Opening the camera…',camNo:'The camera did not open, so we carry on with the voice and the figure.',see:'I can’t see your hands. Tilt the screen back a little.',who:'I can’t see you yet. Sit or stand so your head and hands are in the picture.',
 good:['Good.','Lovely.','Just right.'],tiltL:'Your left shoulder is higher. Let it drop.',tiltR:'Your right shoulder is higher. Let it drop.',
 fin:'Well done. Let your arms rest, and take one more easy breath.',unseen:'The camera did not see this one clearly.',full:'Full, easy range.',lr:'You turned further to the {a} than to the {b} today. Stay in the easy range on both sides.',L:'left',R:'right'},
-zh:{more:'声音、说话和节奏',guideQ:'用什么来引导',both:'先说几个字,再用颂钵',bells:'只有颂钵',words:'每次呼吸都说',vv:'说话音量',vb:'颂钵音量',vs2:'背景音量',vt:'背景:暗到亮',vd:'背景:近到远',calm:'恢复安静设置',mix:'说话 {v}% · 颂钵 {b}% · 背景 {s}% · 明亮 {t}% · 远 {d}%',soft:'Soft',warm:'Warm',xiao:'小晓',tunedS:'很好。我们从你自己的节奏开始,再慢慢变长。',bellN:'高的钟声,吸气。低的钟声,呼气。可以闭上眼睛。',slow:'慢一点',fast:'快一点',skip:'跳过',hardQ:'今天的强度怎么样?',easy:'太轻松',rightx:'正好',much:'太累',posQ:'坐着还是站着',stand:'站着',sit:'坐着',paceQ:'你的呼吸',retune:'重新测我的呼吸',
+zh:{timesQ:'每个动作重复',x3:'3 次',x5:'5 次',x8:'8 次',feetW:'脚再分开一点。',feetN:'脚再靠近一点。',talk:'说话',heard:'听到:{x}',notHeard:'没听清。可以说:小声一点、慢一点、再来一次、下一个。',talkN:'点“说话”,然后说:小声一点、大声一点、慢一点、快一点、再来一次、下一个、停。加上“雨声”“钟声”或“说话”就只调那一个。语音由浏览器转成文字。',loudQ:'声音怎么样?',loud:'太响',soundOk:'正好',low:'太轻',loudOk:'下次就用:{m}',progH:'你的进步',progB:'一次呼吸有多长(秒)',progN:'第一天 {a} 秒,现在 {b} 秒。一共重复了 {n} 次。',prog0:'练完第一次,这里会一天天显示你的呼吸变长。',strH:'力量记录',push:'俯卧撑',pull:'引体向上',squats:'深蹲',addSet:'加一组',setsT:'今天:{x}',setsN:'最好一组:{b}。下一步:{n}',n1:'再做一组 {x} 个',n2:'第一组试试 {x} 个',n0:'先轻松做一组',clipOn:'把今天做成小视频',clipN:'每个动作取几秒,在这台设备上自动连起来。发不发由你决定。',share:'分享',saveV:'保存视频',more:'声音、说话和节奏',guideQ:'用什么来引导',both:'先说几个字,再用颂钵',bells:'只有颂钵',words:'每次呼吸都说',vv:'说话音量',vb:'颂钵音量',vs2:'背景音量',vt:'背景:暗到亮',vd:'背景:近到远',calm:'恢复安静设置',mix:'说话 {v}% · 颂钵 {b}% · 背景 {s}% · 明亮 {t}% · 远 {d}%',soft:'Soft',warm:'Warm',xiao:'小晓',tunedS:'很好。我们从你自己的节奏开始,再慢慢变长。',bellN:'高的钟声,吸气。低的钟声,呼气。可以闭上眼睛。',slow:'慢一点',fast:'快一点',skip:'跳过',hardQ:'今天的强度怎么样?',easy:'太轻松',rightx:'正好',much:'太累',posQ:'坐着还是站着',stand:'站着',sit:'坐着',paceQ:'你的呼吸',retune:'重新测我的呼吸',
 pace:'吸 {i} 秒,呼 {o} 秒。膝盖弯曲:第 {l} 级,共 6 级。',paceNo:'还没有测。第一次练之前我们一起测。',meH:'换成你自己',man:'男',woman:'女',photo:'把你的脸放到人物上',noface:'去掉照片',photoN:'选一张正面照,拖动、放大,让脸填满椭圆。照片只留在这个浏览器里,不会上传。',
 tuneH:'先找到你自己的呼吸',tuneT:'按平时的样子呼吸。吸气时按住按钮,呼气时松开。一共四次。',press0:'吸气时按住',press1:'呼气时松开',tuneN:'第 {n} 次,共 4 次',tuned:'吸 {i} 秒,呼 {o} 秒。我们从你的节奏开始,再慢慢变长。',
 watch:'先看一遍',withb:'跟着呼吸一起做',slowU:'我慢下来,跟着你。',
@@ -161,9 +170,11 @@ const M={
  shrug:{r:3,s:6,en:['Shoulders up and down','A simple release for tired shoulders','Breathe in, lift your shoulders to your ears. Breathe out, let them fall.','Lift your shoulders a little higher, then let go.'],zh:['提肩放松','放松发紧的肩膀','吸气,肩膀往耳朵提。呼气,放下来。','肩膀再提高一点,然后放松。']},
  sky:{r:3,s:9,en:['Lift the sky','From the Eight Brocades, an old Chinese routine','Raise both hands in front of you, and up above your head. Then float them down.','Reach a little higher, if it feels easy.'],zh:['双手托天','出自八段锦','双手从身前慢慢举过头顶,再慢慢落下来。','舒服的话,再举高一点。']},
  open:{r:3,s:8,en:['Open the chest','From tai chi qigong','Hands in front of your chest. Open your arms wide, then bring them back.','Open a little wider.'],zh:['开合胸怀','出自太极气功','双手在胸前,慢慢向两边打开,再合回来。','再打开一点。']},
- look:{r:4,s:7,alt:1,en:['Look behind','From the Eight Brocades','Keep your shoulders still. Turn your head slowly to one side, and back to the middle.','Turn a little further, only if it is easy.'],zh:['往后瞧','出自八段锦','肩膀不动。头慢慢转向一边,再回到中间。','舒服的话,再多转一点。']},
+ look:{r:4,s:7,alt:1,ph:4,en:['Look behind','From the Eight Brocades','Turn your head, and let your waist follow, until you can look behind you. Rest your eyes on one thing there. Only as far as feels easy.','Turn a little further, only if it is easy.'],zh:['往后瞧','出自八段锦','头慢慢转,腰轻轻跟着转,直到能看到身后。找一样东西,让眼睛停在那里。只转到舒服的位置。','舒服的话,再多转一点。']},
  cloud:{r:4,s:8,alt:1,en:['Cloud hands','From tai chi','Let your hands pass slowly in front of you, like clouds. Your waist follows.','Let your hands travel a little wider.'],zh:['云手','出自太极拳','双手在身前慢慢交替划过,像云一样,腰跟着转。','双手再划开一点。']},
  bow:{r:4,s:8,alt:1,en:['Draw the bow','From the Eight Brocades','Stretch one arm out to the side. Draw the other elbow back, as if you hold a bow.','Stretch that arm a little further.'],zh:['左右开弓','出自八段锦','一只手向侧面推出去,另一只手肘往后拉,像拉弓一样。','手臂再伸远一点。']},
+ heel:{r:5,s:8,en:['Heels up','From the Eight Brocades','Rise onto your toes, then lower your heels softly. Touch the desk if you need to.'],zh:['踮脚','出自八段锦','慢慢踮起脚尖,再轻轻放下脚跟。需要时手扶桌子。']},
+ join:{r:5,s:16,ph:4,en:['Join them up','Two moves become one','Shoulders up, shoulders down. Hands rise above your head, then float down to your belly.'],zh:['连起来','两个动作连成一个','提肩,沉肩。双手举过头顶,再慢慢落到腹前。']},
  squat:{r:5,s:8,en:['Slow sink','Leg strength, the tai chi way','Feet wide. Sink your hips slowly as your arms float up, then press the floor and rise.'],zh:['慢蹲起','用太极的慢来练腿','两脚打开。手臂浮起时臀部慢慢往下坐,再踩地站起来。']},
  horse:{r:4,s:8,hold:1,en:['Horse stance','The classic standing exercise','Sink a little and stay there. Back long, shoulders soft. Keep breathing while your legs work.'],zh:['马步','传统站桩','往下坐一点,停住。背拉长,肩放松,腿用力时也保持呼吸。']},
  shift:{r:6,s:7,alt:1,en:['Low weight shift','Legs, hips and balance','Stay low. Pour your weight slowly into one leg, then back to the middle.'],zh:['低位移重心','练腿、髋和平衡','保持低位。重心慢慢移到一条腿,再回到中间。']},
@@ -171,16 +182,19 @@ const M={
  side:{r:4,s:8,alt:1,en:['Side stretch','Opens the waist and ribs','One arm up and over. Lean gently to the side, and come back to the middle.'],zh:['侧身拉伸','拉开腰侧和肋部','一只手举过头顶,身体轻轻往侧面弯,再回到中间。']},
  breath:{r:12,s:10,en:['Long breath out','To settle a busy head','Hands on your belly. Breathe in through your nose. Let the breath out be longer.'],zh:['长呼气','让忙乱的头脑安静下来','双手放在肚子上。用鼻子吸气,呼气比吸气更长。']},
  sink:{r:1,s:9,en:['Settle','A quiet finish','Let your hands float up once more, and sink all the way down.'],zh:['收势','安静结束','双手再慢慢浮起来,一直沉到底。']}};
-const IO={en:{arrive:['Breathe in, hands float up','Breathe out, hands sink'],shrug:['Breathe in, shoulders up','Breathe out, let them drop'],sky:['Breathe in, hands rise','Breathe out, hands float down'],open:['Breathe in, open','Breathe out, come back'],look:['Breathe in, turn your head','Breathe out, back to the middle'],cloud:['Breathe in, hands begin to pass','Breathe out, let them travel on'],bow:['Breathe in, stretch','Breathe out, come back'],squat:['Breathe in, sink','Breathe out, press and rise'],horse:['Breathe in','Breathe out, stay low'],shift:['Breathe in, move across','Breathe out, back to the middle'],rooster:['Breathe in, knee up','Breathe out, knee down'],side:['Breathe in, lean over','Breathe out, come back'],breath:['Breathe in','Breathe out, slowly'],sink:['Breathe in, hands float up','Breathe out, sink all the way']},
-zh:{arrive:['吸气,双手浮起','呼气,双手下沉'],shrug:['吸气,肩膀提起','呼气,肩膀放下'],sky:['吸气,双手上托','呼气,慢慢落下'],open:['吸气,打开','呼气,收回'],look:['吸气,转头','呼气,回到中间'],cloud:['吸气,双手开始划','呼气,继续划过去'],bow:['吸气,拉开','呼气,收回'],squat:['吸气,下坐','呼气,踩地起来'],horse:['吸气','呼气,保持低位'],shift:['吸气,移过去','呼气,回到中间'],rooster:['吸气,提膝','呼气,放下'],side:['吸气,侧弯','呼气,回来'],breath:['吸气','慢慢呼气'],sink:['吸气,双手浮起','呼气,一直沉到底']}};
+const IO={en:{arrive:['Breathe in, hands float up','Breathe out, hands sink'],shrug:['Breathe in, shoulders up','Breathe out, let them drop'],sky:['Breathe in, hands rise','Breathe out, hands float down'],open:['Breathe in, open','Breathe out, come back'],look:['Breathe in, begin to turn','Breathe out, keep turning slowly, until you see behind you','Breathe in, begin to turn back','Breathe out, slowly, back to the front'],heel:['Breathe in, rise onto your toes','Breathe out, lower your heels'],join:['Breathe in, shoulders up','Breathe out, let them drop','Breathe in, hands rise overhead','Breathe out, down to your belly'],cloud:['Breathe in, hands begin to pass','Breathe out, let them travel on'],bow:['Breathe in, stretch','Breathe out, come back'],squat:['Breathe in, sink','Breathe out, press and rise'],horse:['Breathe in','Breathe out, stay low'],shift:['Breathe in, move across','Breathe out, back to the middle'],rooster:['Breathe in, knee up','Breathe out, knee down'],side:['Breathe in, lean over','Breathe out, come back'],breath:['Breathe in','Breathe out, slowly'],sink:['Breathe in, hands float up','Breathe out, sink all the way']},
+zh:{arrive:['吸气,双手浮起','呼气,双手下沉'],shrug:['吸气,肩膀提起','呼气,肩膀放下'],sky:['吸气,双手上托','呼气,慢慢落下'],open:['吸气,打开','呼气,收回'],look:['吸气,开始往后转','呼气,继续慢慢转,直到看到身后','吸气,开始往回转','呼气,慢慢回到正前方'],heel:['吸气,踮起脚尖','呼气,放下脚跟'],join:['吸气,提肩','呼气,沉肩','吸气,双手举过头顶','呼气,落到腹前'],cloud:['吸气,双手开始划','呼气,继续划过去'],bow:['吸气,拉开','呼气,收回'],squat:['吸气,下坐','呼气,踩地起来'],horse:['吸气','呼气,保持低位'],shift:['吸气,移过去','呼气,回到中间'],rooster:['吸气,提膝','呼气,放下'],side:['吸气,侧弯','呼气,回来'],breath:['吸气','慢慢呼气'],sink:['吸气,双手浮起','呼气,一直沉到底']}};
 /* the standing posture, one point at a time */
 const ST={en:['Set your stance',['Stand with your feet under your shoulders. Point your toes straight ahead.','Let your knees bend a little. Keep them behind your toes.','Sink your hips, as if you are resting on the edge of a high stool.','Let your lower back grow long. Keep your chest soft.','Let your shoulders drop. Leave a little space under your arms.','Tuck your chin a touch. Feel a thread lift the top of your head.'],'Feet under your shoulders, knees soft. Sink onto the high stool. Head tall.'],
 zh:['先站好',['两脚分开,与肩同宽,脚尖朝前。','膝盖微微弯曲,不要超过脚尖。','臀部往下松沉,像坐在高凳的边上。','腰背慢慢拉长,胸口放松。','两肩下沉,腋下留一点空。','下巴微收,头顶像有一根线轻轻提着。'],'两脚与肩同宽,膝盖微弯,像坐高凳,头顶向上。']};
 let pace=store.get('pace',null),level=store.get('level',0),pos=store.get('pos','stand');
 const P0={in:4,out:5.5},pc=()=>pace||P0,lim=(x,a,b)=>Math.max(a,Math.min(b,x)),f1=x=>(Math.round(x*10)/10).toFixed(1);
-const PLANS={2:['shrug','look','sky','sink'],3:['arrive','shrug','sky','open','look','sink'],5:['arrive','shrug','sky','open','look','cloud','bow','sink'],legs:['arrive','squat','horse','shift','rooster','side','squat','sky','sink'],head:['breath','look','sink']};
-const NAME={en:{2:['Quick desk reset','Neck and shoulders, on the spot'],3:['Desk break','Adds a chest opener and a calmer start'],5:['Morning set','Upper body and waist, with cloud hands'],legs:['Legs and core','Slow strength, balance and a stretch. You will feel your legs'],head:['Clear your head','Sit still and breathe out slowly']},
-zh:{2:['工位快速舒缓','脖子和肩膀,原地就能做'],3:['工间休息','多一个开胸动作,开头更安静'],5:['早晨一套','上半身和腰,带云手'],legs:['腿和核心','慢动作力量、平衡和拉伸,腿会有感觉'],head:['静一静','坐着不动,慢慢呼气']}};
+const CNT={en:{2:'Two times.',3:'Three times.',4:'Four times.',5:'Five times.',6:'Six times.',8:'Eight times.',s1:'One each side.',s2:'Two each side.',s3:'Three each side.',s4:'Four each side.',other:'Other side.',last:'Last one.'},zh:{2:'做两次。',3:'做三次。',4:'做四次。',5:'做五次。',6:'做六次。',8:'做八次。',s1:'每边一次。',s2:'每边两次。',s3:'每边三次。',s4:'每边四次。',other:'换另一边。',last:'最后一次。'}};
+let times=store.get('times',5);
+const reps=id=>{const m=M[id];if(id==='arrive'||id==='sink')return 1;if(id==='breath')return times*2;if(m.alt)return m.ph===4?2*Math.max(1,Math.round(times/3)):2*Math.ceil(times/2);return times};
+const PLANS={2:['shrug','look','sink'],flow:['arrive','shrug','sky','join','look','heel','join','sink'],3:['arrive','shrug','sky','open','look','sink'],5:['arrive','shrug','sky','open','look','cloud','bow','sink'],legs:['arrive','squat','horse','shift','rooster','heel','side','sink'],head:['breath','look','sink']};
+const NAME={en:{2:['Quick desk reset','Neck and shoulders, on the spot'],flow:['Step by step','Learn each move, repeat it, then join them up'],3:['Desk break','Adds a chest opener and a calmer start'],5:['Morning set','Upper body and waist, with cloud hands'],legs:['Legs and core','Slow strength, balance and a stretch. You will feel your legs'],head:['Clear your head','Sit still and breathe out slowly']},
+zh:{2:['工位快速舒缓','脖子和肩膀,原地就能做'],flow:['一步一步','学一个,重复几遍,再连起来'],3:['工间休息','多一个开胸动作,开头更安静'],5:['早晨一套','上半身和腰,带云手'],legs:['腿和核心','慢动作力量、平衡和拉伸,腿会有感觉'],head:['静一静','坐着不动,慢慢呼气']}};
 let lang=store.get('lang',(navigator.language||'en').startsWith('zh')?'zh':'en'), plan=store.get('plan',2), snd=store.get('snd','rain');if(!['brook','rain','drip','wind','snow','off'].includes(snd))snd='rain';
 if(!PLANS[plan])plan=2;
 const t=(k,v={})=>String(W[lang][k]??k).replace(/\{(\w)\}/g,(_,x)=>v[x]);
@@ -191,15 +205,22 @@ const standing=p=>p!=='head'&&(pos==='stand'||p==='legs');
 const talk=x=>{const q=vox[vname[lang]]?.ix?.[x];return q?q[2]+3.2:talk0(x)},talk0=x=>(lang==='zh'?x.length/3.3:x.split(' ').length/1.9)+1.4;
 function build(p,full=store.get('stood',0)<3){let at=1,i=0;const L=[],B=pc(),add=o=>{L.push({...o,at});at+=o.d};
   if(standing(p)){(full?ST[lang][1]:[ST[lang][2]]).forEach((tx,n)=>add({id:'stance',i,kind:'step',n:full?n:9,tx,d:Math.max(6,talk(tx))}));i++}
-  for(const id of PLANS[p]){const m=M[id];add({id,i,kind:'intro',d:Math.max(talk(m[lang][2]),B.in+B.out+1),side:m.alt?-1:0});
-    const reps=m.r+(level>=3&&!m.alt&&m.r>2?1:0);for(let r=0;r<reps;r++)add({id,i,kind:'rep',r,side:m.alt?(r%2?1:-1):0,d:B.in+B.out+1});i++}
+  for(const id of PLANS[p]){const m=M[id];const c=m.alt?CNT[lang]['s'+reps(id)/2]:CNT[lang][reps(id)];add({id,i,kind:'intro',c:reps(id)>1?c:'',d:Math.max(talk(m[lang][2])+(reps(id)>1?3.4:0),repLen(id)*.8),side:m.alt?-1:0});
+    const R=reps(id);for(let r=0;r<R;r++)add({id,i,kind:'rep',r,R,side:m.alt?(r%2?1:-1):0,d:repLen(id)});i++}
   L.end=at+4;return L}
 function repace(f){pace={in:lim(pc().in*f,2.5,6),out:lim(pc().out*f,3,9)};store.set('pace',pace);if(!run)return;const s=run.seg,q=s?(run.T-s.at)/s.d:0;run.L=build(plan,run.full);if(s){run.seg=run.L[run.i];run.T=run.seg.at+q*run.seg.d}}
 
 /* ---------- figure ---------- */
-const ease=x=>x*x*(3-2*x), fi=()=>pc().in/(pc().in+pc().out+1),lift=u=>{const a=fi(),b=a+.05;return u<a?ease(u/a):u<b?1:u<.94?1-ease((u-b)/(.94-b)):0}, mix=(a,b,k)=>a+(b-a)*k;
-function poseOf(id,u,side){ // hands relative to the chest, y down, shoulder half width .5
-  const k=lift(u), p={l:[-.64,1.29],r:[.64,1.29],up:0,head:0,sway:0,bend:standing(plan)||!run?.12+.045*level:0,lean:0,kl:0,kr:0,wide:0};
+const ease=x=>x*x*(3-2*x), mix=(a,b,k)=>a+(b-a)*k;
+/* Where each half breath starts and ends inside one repeat, in seconds, and how far the move has gone by then.
+   Two halves: out on the in-breath, home on the out-breath. Four halves (look behind): a whole breath to get there, a whole breath to come home. */
+const four=id=>M[id]?.ph===4;
+function halves(id){const I=pc().in,O=pc().out,g=.35,a=[{a:0,b:I,in:1},{a:I+g,b:I+g+O,in:0}];if(four(id)){const s=I+O+1;a.push({a:s,b:s+I,in:1},{a:s+I+g,b:s+I+g+O,in:0})}return a}
+const repLen=id=>(pc().in+pc().out+1)*(four(id)?2:1);
+function beat(id,u){const h=halves(id),x=u*repLen(id);let n=0;h.forEach((q,i)=>{if(x>=q.a)n=i});const q=h[n],p=lim((x-q.a)/(q.b-q.a),0,1),B=h[1].b;
+  let k;if(id==='join')k=[ease(p),1-ease(p),ease(p),1-ease(p)][n];else if(four(id))k=n<2?ease(lim(x/B,0,1)):1-ease(lim((x-h[2].a)/(h[3].b-h[2].a),0,1));else k=n?1-ease(p):ease(p);return{n,in:q.in,k,ball:q.in?ease(p):1-ease(p)}}
+function poseOf(id,u,side){const J=beat(id,u); // hands relative to the chest, y down, shoulder half width .5
+  const k=J.k, p={l:[-.64,1.29],r:[.64,1.29],up:0,head:0,sway:0,bend:standing(plan)||!run?.12+.045*level:0,lean:0,kl:0,kr:0,wide:0,toe:0,turn:0};
   if(id==='arrive'||id==='sink'){for(const[h,s]of[['l',-1],['r',1]])p[h]=[s*mix(.6,.42,k),mix(1.27,.02,k)];}
   if(id==='shrug')p.up=.2*k;
   if(id==='sky'){for(const[h,s]of[['l',-1],['r',1]])p[h]=[s*mix(.14,.2,k),mix(.82,-1.1,k)];}
@@ -210,7 +231,9 @@ function poseOf(id,u,side){ // hands relative to the chest, y down, shoulder hal
   if(id==='rooster'){p[side<0?'kl':'kr']=k;p.sway=-side*.16*k;const a=side<0?'l':'r';p[a]=[side*.5,mix(1.27,.05,k)];p[side<0?'r':'l']=[-side*.85,1.0]}
   if(id==='side'){p.wide=.15;p.lean=side*.34*k;const a=side<0?'r':'l';p[a]=[-side*mix(.6,.05,k),mix(1.27,-1.02,k)]}
   if(id==='breath'){p.l=[-.16,.86-.03*k];p.r=[.16,.8-.03*k];p.up=.03*k}
-  if(id==='look')p.head=side*k;
+  if(id==='look'){p.head=side*k;p.sway=side*k*.05;p.turn=side*k}
+  if(id==='heel')p.toe=.17*k;
+  if(id==='join'){if(J.n<2)p.up=.2*k;else for(const[h,s]of[['l',-1],['r',1]])p[h]=[s*mix(.2,.2,k),mix(.86,-1.1,k)];if(J.n===1)for(const[h,s]of[['l',-1],['r',1]])p[h]=[s*mix(.2,.64,k),mix(.86,1.29,k)]}
   if(id==='bow'){const a=side<0?'l':'r',b=side<0?'r':'l';p[a]=[side*mix(.2,1.62,k),mix(.4,.02,k)];p[b]=[side*mix(.1,-.3,k),mix(.45,.12,k)];p.head=side*k*.8}
   if(id==='cloud'){const f=(side<0?0:Math.PI)+Math.PI*ease(u);p.sway=-Math.cos(f)*.13;
     p.l=[-.15-Math.cos(f)*.62,.5-Math.sin(f)*.3];p.r=[.15-Math.cos(f)*.62,.5+Math.sin(f)*.3];p.head=-Math.cos(f)*.45}
@@ -223,20 +246,22 @@ let look=store.get('look',{w:'man',c:0}),face=null;
 const C={knit:'#d8683c',knitD:'#b9522b',line:'#8f3d1e',jean:'#2d4257',jeanD:'#21323f',skin:'#eebd96',skinD:'#d99f78',hair:'#1d1b1c',sole:'#f4f2ec'};
 function taper(g,a,b,wa,wb){const n=Math.atan2(b[1]-a[1],b[0]-a[0]);g.beginPath();g.arc(a[0],a[1],wa,n+Math.PI/2,n-Math.PI/2);g.arc(b[0],b[1],wb,n-Math.PI/2,n+Math.PI/2);g.closePath();g.fill()}
 function figure(g,x,y,S,p){ // x,y = chest; S = one unit
-  g.save();g.translate(x+p.sway*S,y+p.bend*S*.8);g.scale(S,S);g.lineCap=g.lineJoin='round';
-  const foot=2.72-p.bend*.8;[C.knit,C.knitD,C.line]=KN[look.c]||KN[0];
+  g.save();g.translate(x+p.sway*S,y+(p.bend*.8-p.toe)*S);g.scale(S,S);g.lineCap=g.lineJoin='round';
+  const foot=2.72-p.bend*.8+p.toe;[C.knit,C.knitD,C.line]=KN[look.c]||KN[0];
   if(p.sit){g.fillStyle='#4c5b61';g.beginPath();g.roundRect(-.68,-.12,1.36,1.4,.2);g.fill();g.fillRect(-.06,1.4,.12,foot-1.4);g.fillRect(-.42,foot,.84,.07);g.beginPath();g.roundRect(-.56,1.32,1.12,.2,.08);g.fill()}
   g.fillStyle='#0000002e';g.beginPath();g.ellipse(-p.sway,foot+.09,1,.1,0,0,7);g.fill();
   for(const s of[-1,1]){const up=s<0?p.kl:p.kr,fx=s*(.3+p.wide)-p.sway*(1-up),fy=foot-up*.75,kx=mix(s*(.27+p.wide*.8+p.bend*.42)-p.sway*.4,s*.4,up),ky=mix((1.25+foot)/2,1.62,up);
-    g.fillStyle=s<0?C.jeanD:C.jean;if(p.sit){taper(g,[s*.2,1.24],[s*.33,1.46],.22,.21);taper(g,[s*.33,1.5],[fx,fy-.14],.185,.125)}else{taper(g,[s*.2,1.22],[kx,ky],.235,.18);taper(g,[kx,ky],[fx,fy-.14],.18,.125)}
+    g.fillStyle=s<0?C.jeanD:C.jean;if(p.sit){taper(g,[s*.2,1.24],[s*.33,1.46],.22,.21);taper(g,[s*.33,1.5],[fx,fy-.14],.185,.125)}else{taper(g,[s*.2,1.22],[kx,ky],.235,.18);taper(g,[kx,ky],[fx,fy-.14-p.toe],.18,.125);if(p.toe>.02){g.fillStyle='#e3e7e6';taper(g,[fx,fy-.1-p.toe],[fx+s*.05,fy-.03],.1,.11)}}
     g.fillStyle=C.sole;g.beginPath();g.roundRect(fx-.15+s*.05,fy-.03,.3,.1,.04);g.fill();g.fillStyle='#e3e7e6';g.beginPath();g.moveTo(fx-.13+s*.05,fy);g.quadraticCurveTo(fx-.12+s*.03,fy-.17,fx+s*.02,fy-.17);g.quadraticCurveTo(fx+.12+s*.05,fy-.16,fx+.14+s*.05,fy);g.fill()}
   g.translate(0,1.2);g.rotate(p.lean);g.translate(0,-1.2);
   const u=-p.up,hx=p.head*.05,hy=-.66,H=p.head;
   g.fillStyle=C.jean;g.beginPath();g.roundRect(-.42,1.1,.84,.28,.12);g.fill();
   if(look.w==='woman'&&!face){g.fillStyle=C.hair;g.beginPath();g.moveTo(hx-.3,hy-.1);g.bezierCurveTo(hx-.36,hy-.56,hx+.36,hy-.56,hx+.3,hy-.1);g.bezierCurveTo(hx+.36,hy+.2,hx+.33,hy+.42,hx+.24,hy+.46);g.lineTo(hx-.24,hy+.46);g.bezierCurveTo(hx-.33,hy+.42,hx-.36,hy+.2,hx-.3,hy-.1);g.fill()}
   // sweater
+  g.save();g.transform(1-Math.abs(p.turn)*.12,0,0,1,0,0);
   const body=()=>{g.beginPath();g.moveTo(-.17,-.16);g.bezierCurveTo(-.3,-.1+u*.6,-.5,-.08+u,-.58,.1+u);g.bezierCurveTo(-.5,.5,-.44,.85,-.45,1.24);g.quadraticCurveTo(0,1.33,.45,1.24);g.bezierCurveTo(.44,.85,.5,.5,.58,.1+u);g.bezierCurveTo(.5,-.08+u,.3,-.1+u*.6,.17,-.16);g.closePath()};
   g.fillStyle=C.knit;body();g.fill();g.save();body();g.clip();g.fillStyle=C.knitD;g.beginPath();g.moveTo(-.7,-.2);g.lineTo(-.34,-.2);g.bezierCurveTo(-.2,.4,-.3,.9,-.2,1.4);g.lineTo(-.7,1.4);g.fill();g.fillRect(-.6,1.15,1.2,.2);g.restore();
+  g.restore();
   // neck and collar
   g.fillStyle=C.skinD;g.beginPath();g.moveTo(-.13,-.45);g.lineTo(-.15,-.13);g.quadraticCurveTo(0,.0,.15,-.13);g.lineTo(.13,-.45);g.fill();
   g.strokeStyle=C.knitD;g.lineWidth=.07;g.beginPath();g.moveTo(-.18,-.15);g.quadraticCurveTo(0,.04,.18,-.15);g.stroke();
@@ -301,19 +326,19 @@ function land(g,w,h,T,top,fl,S){const night=snd==='snow';
   g.fillStyle='#39464b';g.beginPath();g.roundRect(dx+S*.42,dy-S*.72,S*.95,S*.6,S*.04);g.fill();g.fillStyle='#bfe0dd';g.fillRect(dx+S*.47,dy-S*.67,S*.85,S*.48);g.fillStyle='#8d999c';g.fillRect(dx+S*.32,dy-S*.14,S*1.15,S*.05);g.fillStyle='#fffdf8';g.beginPath();g.roundRect(dx+S*.08,dy-S*.3,S*.17,S*.2,S*.03);g.fill()}
 
 /* ---------- camera reading: upper body only ---------- */
-const I={nose:0,le:7,re:8,ls:11,rs:12,lb:13,rb:14,lw:15,rw:16};
+const I={nose:0,le:7,re:8,ls:11,rs:12,lb:13,rb:14,lw:15,rw:16,ly:2,ry:5,lh:23,rh:24,lk:25,rk:26,la:27,ra:28};
 let seen=null, base=null, stats={};
 // 1 = the range we ask for. Start values, tune them with real people.
 function read(lm,asp){const P=k=>({x:(1-lm[I[k]].x)*asp,y:lm[I[k]].y,v:lm[I[k]].visibility??1}); // mirrored, so x matches the screen
   const ls=P('ls'),rs=P('rs'),n=P('nose'),lw=P('lw'),rw=P('rw'),le=P('le'),re=P('re'),sw=Math.hypot(ls.x-rs.x,ls.y-rs.y)||.01,mx=(ls.x+rs.x)/2,my=(ls.y+rs.y)/2;
-  return {ok:ls.v>.5&&rs.v>.5&&n.v>.5,hands:lw.v>.45&&rw.v>.45,sw,gap:(my-(le.y+re.y)/2)/sw,turn:(n.x-mx)/sw,
+  return {ok:ls.v>.5&&rs.v>.5&&n.v>.5,hands:lw.v>.45&&rw.v>.45,sw,gap:(my-(le.y+re.y)/2)/sw,turn:(n.x-mx)/sw,yaw:(n.x-(le.x+re.x)/2)/(base?.sw||sw),y:my/(base?.sw||sw),
     high:(n.y-Math.max(lw.y,rw.y))/sw,wide:Math.abs(lw.x-rw.x)/sw,l:lw.v>.45?Math.abs(lw.x-ls.x)/sw:0,r:rw.v>.45?Math.abs(rw.x-rs.x)/sw:0,wx:(lw.x+rw.x)/2/sw-mx/sw,
     tilt:Math.atan2(rs.y-ls.y,Math.abs(rs.x-ls.x))*180/Math.PI}}
 const range={shrug:f=>base?(base.gap-f.gap)/.14:0,sky:f=>f.hands?f.high/.45:0,open:f=>f.hands?(f.wide-.6)/1.9:0,
-  look:(f,s)=>base?s*(f.turn-base.turn)/.24:0,bow:(f,s)=>(s<0?f.l:f.r)/1.15,cloud:(f,s)=>1-0*s};
+  look:(f,s)=>base?s*(f.yaw-base.yaw)/.2:0,heel:f=>base&&base.y?(base.y-f.y)/.12:0,bow:(f,s)=>(s<0?f.l:f.r)/1.15,cloud:(f,s)=>1-0*s};
 function watch(lm,asp){seen={f:read(lm,asp),lm,at:performance.now()};const f=seen.f;if(!f.ok||!run)return;
   const g=run.seg;if(!g)return;
-  if(g.kind!=='rep'){base=base?{gap:mix(base.gap,f.gap,.06),turn:mix(base.turn,f.turn,.06)}:{gap:f.gap,turn:f.turn};return}
+  if(g.kind!=='rep'){base=base?{gap:mix(base.gap,f.gap,.06),yaw:mix(base.yaw,f.yaw,.06),sw:mix(base.sw,f.sw,.06),y:mix(base.y,f.y,.06)}:{gap:f.gap,yaw:f.yaw*f.sw/f.sw,sw:f.sw,y:f.y};stand(lm,asp,g);return}
   if(range[g.id]){run.seenN++;{const v=g.id==='cloud'?0:range[g.id](f,g.side);if(v>run.best+.04)run.peakU=(run.T-g.at)/g.d;run.best=Math.max(run.best,v)}
     if(g.id==='cloud'){run.lo=Math.min(run.lo,f.wx);run.hi=Math.max(run.hi,f.wx);run.best=(run.hi-run.lo)/.7}
     run.tilt+=f.tilt;if(!f.hands&&['sky','open','bow','cloud'].includes(g.id))run.lost++}}
@@ -322,19 +347,24 @@ function judge(g){if(!camOn||g.kind!=='rep'||!range[g.id])return;const n=run.see
   if(run.lost>n*.6&&b<.6){hint(t('see'));return}
   (stats[g.id]??=[]).push({v:Math.max(0,Math.min(1,b)),side:g.side});
   const tilt=run.tilt/n;
-  if(b>=.5&&g.id!=='cloud'){run.lag=(run.peakU-fi()-.03)*g.d>1?(run.lag||0)+1:0;if(run.lag>1){run.lag=0;repace(1.12);hint(t('slowU'));return}}
-  if(b<.8&&!run.told[g.id+g.side]){run.told[g.id+g.side]=1;hint(M[g.id][lang][3])}
+  if(b>=.5&&g.id!=='cloud'){run.lag=run.peakU*g.d-(four(g.id)?pc().in+pc().out+.4:pc().in)>1.2?(run.lag||0)+1:0;if(run.lag>1){run.lag=0;repace(1.12);hint(t('slowU'));return}}
+  if(b<.8&&!run.told[g.id+g.side]){run.told[g.id+g.side]=1;M[g.id][lang][3]?hint(M[g.id][lang][3]):0}
   else if(Math.abs(tilt)>6&&!run.told.tilt&&g.id!=='bow'&&g.id!=='cloud'){run.told.tilt=1;hint(t(tilt>0?'tiltL':'tiltR'))}
   else if(b>=.8&&!run.told['ok'+g.id]){run.told['ok'+g.id]=1;hint(W[lang].good[g.i%3],1)}}
 function hint(s){run.tip=s;run.tipAt=run.T;say(s)}
 
+/* When hips, knees and feet are in the picture too, check the standing posture */
+function stand(lm,asp,g){const q=i=>({x:lm[i].x*asp,y:lm[i].y,v:lm[i].visibility??1}),[ls,rs,lh,rh,lk,rk,la,ra]=[11,12,23,24,25,26,27,28].map(q);run.body=[lh,rh,lk,rk,la,ra].every(p=>p.v>.6);
+  if(!run.body||g.kind!=='step'||run.T<g.at+3)return;const sw=Math.abs(ls.x-rs.x)||.01,ft=Math.abs(la.x-ra.x)/sw,wl=(a,b,c)=>{const A=Math.atan2(a.y-b.y,a.x-b.x)-Math.atan2(c.y-b.y,c.x-b.x);return Math.abs(Math.PI-Math.abs(Math.abs(A)>Math.PI?2*Math.PI-Math.abs(A):Math.abs(A)))};
+  if(!run.told.feet&&(g.n===0||g.n===9)&&(ft<.55||ft>1.6)){run.told.feet=1;hint(t(ft<1?'feetW':'feetN'))}}
+
 /* ---------- voice and sound ---------- */
 /* The voice is recorded, because many phone browsers cannot speak text. One file per voice: short clips end to end, and an index of text -> [byte, length, seconds]. */
-const VO={en:['soft','warm'],zh:['xiao']},vox={};let tone,farG,nearG,guide=store.get('guide','both'),vname={...{en:'soft',zh:'xiao'},...Object.fromEntries(Object.entries(store.get('vname',{})).filter(([l,n])=>(l==='en'?['soft','warm']:['xiao']).includes(n)))},QUIET={v:.5,b:.4,s:.2,t:.5,d:.4},vol={...QUIET,...store.get('mix3',{})},saying=null,voiceBus,bellBus,bgBus,vtok=0;
+const VO={en:['soft','warm'],zh:['xiao']},vox={};let tone,farG,nearG,guide=store.get('guide','both'),vname={...{en:'soft',zh:'xiao'},...Object.fromEntries(Object.entries(store.get('vname',{})).filter(([l,n])=>(l==='en'?['soft','warm']:['xiao']).includes(n)))},QUIET={v:.4,b:.25,s:.25,t:.55,d:0},vol={...QUIET,...store.get('mix4',{})},saying=null,voiceBus,bellBus,bgBus,vtok=0;
 function audio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const G=v=>{const g=ac.createGain();g.gain.value=v;return g};
     voiceBus=G(1);bellBus=G(1);bgBus=G(1);duck=G(1);tone=ac.createBiquadFilter();tone.type='lowpass';tone.Q.value=.4;nearG=G(1);farG=G(0);duck.connect(tone);tone.connect(nearG).connect(bgBus);
     const n=ac.sampleRate*3.2|0,ir=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i<n;i++){y+=.35*((Math.random()*2-1)-y);d[i]=y*Math.pow(1-i/n,3.2)}}
-    const rev=ac.createConvolver();rev.buffer=ir;const wetV=G(.06);bellBus.connect(ac.destination);voiceBus.connect(ac.destination);voiceBus.connect(wetV).connect(rev);rev.connect(ac.destination);const rev2=ac.createConvolver();rev2.buffer=ir;tone.connect(farG).connect(rev2).connect(bgBus);bgBus.connect(ac.destination);setVol()}
+    const rev=ac.createConvolver();rev.buffer=ir;const wetV=G(0);bellBus.connect(ac.destination);voiceBus.connect(ac.destination);voiceBus.connect(wetV).connect(rev);rev.connect(ac.destination);const rev2=ac.createConvolver();rev2.buffer=ir;tone.connect(farG).connect(rev2).connect(bgBus);bgBus.connect(ac.destination);setVol()}
   ac.resume()}catch(e){}return ac}
 function setVol(){if(!ac)return;const n=ac.currentTime;voiceBus.gain.setTargetAtTime(vol.v*1.2,n,.05);bellBus.gain.setTargetAtTime(vol.b*.6,n,.05);bgBus.gain.setTargetAtTime(vol.s*3.5,n,.05);tone.frequency.setTargetAtTime(500*Math.pow(16,vol.t),n,.05);nearG.gain.setTargetAtTime(1-vol.d*.75,n,.05);farG.gain.setTargetAtTime(vol.d*.9,n,.05)}
 async function loadVoice(n){if(vox[n])return vox[n];const v=vox[n]={ix:null,buf:null,c:{}};try{v.ix=await(await fetch('voice/'+n+'.json')).json();v.buf=await(await fetch('voice/'+n+'.mp3')).arrayBuffer()}catch(e){v.ix=null}page();return v}
@@ -347,7 +377,9 @@ async function say(x,cut,wait=0){if(!audio())return;if(guide==='bells'&&!run?.al
 let ring=null;async function strike(hi,v,to){if(!audio())return;const n=hi?'bowl-in':'bowl-out';try{bufs[n]??=await(await fetch('sounds/'+n+'.mp3')).arrayBuffer().then(b=>ac.decodeAudioData(b))}catch(e){return}const a=ac.currentTime+.01,q=ac.createBufferSource(),g=ac.createGain();q.buffer=bufs[n];g.gain.value=v;q.connect(g).connect(to);q.start(a);return g}
 async function ding(hi,soft=1){const was=ring;ring=await strike(hi,soft,bellBus)||null;if(was)was.gain.setTargetAtTime(.0001,ac.currentTime,1.1)}
 /* start of each half breath */
-function cue(q,out){const first=q.r===0,v=guide==='words'?(q.r<2?IO[lang][q.id][out]:t(out?'out':'in')):first?IO[lang][q.id][out]:'';if(guide!=='words')ding(!out,first&&guide==='both'?.6:1);if(v&&guide!=='bells')say(v,1,guide==='words'?0:.45)}
+function cue(q,n){const x=IO[lang][q.id][n],h=n%2===0,teach=q.r===0||(M[q.id].alt&&q.r===1),lastOne=q.r===q.R-1&&q.R>2&&n===0;
+  const v=guide==='bells'?'':lastOne?CNT[lang].last:M[q.id].alt&&q.r===1&&n===0?CNT[lang].other:teach||guide==='words'&&q.r<2?x:guide==='words'?t(h?'in':'out'):'';
+  if(guide!=='words')ding(h,v?.6:1);if(v)say(v,1,guide==='words'?0:.5);if($('tx'))$('tx').textContent=x}
 var ac,duck;let nodes=[],tm,pre,want='';const FILE={rain:['lightrain',45],drip:['drips',47],brook:['brook',46],wind:['treewind',42]},bufs={};
 function hush(){want='';clearTimeout(tm);for(const n of nodes){try{n.stop?.()}catch(e){}n.disconnect()}nodes=[]}
 const low=on=>duck?.gain.setTargetAtTime(on?.42:1,ac.currentTime,on?.15:.7);
@@ -382,17 +414,18 @@ async function start(cam,ok,msg){sound(snd);if(!pace&&!ok){measure(m=>start(cam,
   if(cam){$('note').textContent=t('load');try{await openCam()}catch(e){shutCam();$('note').textContent=t('camNo')}}
   const full=store.get('stood',0)<3;sb=sh=0;run={full,L:build(plan,full),T:msg?-5:0,first:{},i:-1,seg:null,told:{},reps:0,grow:0,tip:'',tipAt:-9,last:performance.now(),paused:false};fresh();
   document.body.classList.add('on');document.body.classList.toggle('cam',camOn);$('hello').hidden=true;$('live').hidden=false;$('stop').focus({preventScroll:true});label();
+  $('clip').hidden=true;filmStart();
   try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
 function tick(){if(!run)return;const now=performance.now(),dt=Math.min(1,(now-run.last)/1000);run.last=now;if(run.paused)return;run.T+=dt;
   const L=run.L;let j=L.findIndex(g=>run.T<g.at+g.d);if(run.T<L[0].at)j=-1;else if(j<0)j=L.length;
-  if(j!==run.i){if(run.seg)judge(run.seg);run.i=j;run.seg=L[j]||null;fresh();run.half=false;const q=run.seg;
-    if(j>=L.length)say(t('fin'));else if(q){if(q.kind==='step')say(q.tx,1);else if(q.kind==='intro')say(M[q.id][lang][2],1);else cue(q,0);if(q.kind==='intro'&&guide==='bells')ding(1,.6);if(q.kind==='rep'&&++run.reps%4===0&&run.grow<.6){run.grow+=.15;const f=pace||{...P0};pace={in:f.in,out:lim(f.out+.15,3,8)};repace(1)}}label()}
-  const g=run.seg;if(g?.kind==='rep'&&!run.half&&run.T>g.at+g.d*(fi()+.04)){run.half=true;cue(g,1)}
+  if(j!==run.i){if(run.seg)judge(run.seg);run.i=j;run.seg=L[j]||null;fresh();run.half=0;run.said=false;const q=run.seg;
+    if(j>=L.length)say(t('fin'));else if(q){if(q.kind==='step')say(q.tx,1);else if(q.kind==='intro')say(M[q.id][lang][2],1);else cue(q,0);if(q.kind==='intro'&&guide==='bells')ding(1,.6);if(q.kind==='rep'&&++run.reps%6===0&&run.grow<.45){run.grow+=.15;const f=pace||{...P0};pace={in:f.in,out:lim(f.out+.15,3,8)};repace(1)}}if(q?.kind!=='rep')label();else $('nm').textContent=M[q.id][lang][0]+'  '+(q.r+1)+' / '+q.R}
+  const g=run.seg;if(g?.kind==='rep'){const n=beat(g.id,(run.T-g.at)/g.d).n;if(n>run.half){run.half=n;cue(g,n)}}else if(g?.kind==='intro'&&g.c&&!run.said&&run.T>g.at+g.d-3.6){run.said=true;if(guide!=='bells')say(g.c,1)}
   if(run.T>=L.end)finish(true)}
 function label(){if(tune){tuneText();return}if(!run)return;const g=run.seg||(run.i<0?null:run.L[run.L.length-1]),m=g&&(g.kind==='step'?[ST[lang][0],'',g.tx]:M[g.id][lang]);$('nm').textContent=m?m[0]:t('ready');$('tx').textContent=run.i>=run.L.length?t('fin'):m?m[2]:t(camOn?'noteCam':'noteNo');$('pause').textContent=t(run.paused?'resume':'pause')}
-function finish(ok){const r=run;run=null;try{lock?.release()}catch(e){}hush();if(!ok)quiet();else ding(0);const cam=camOn;shutCam();
+function finish(ok){const r=run;filmEnd(ok||r.T>r.L.end*.4);run=null;try{lock?.release()}catch(e){}hush();if(!ok)quiet();else ding(0);const cam=camOn;shutCam();
   document.body.classList.remove('on','cam');$('live').hidden=true;$('hello').hidden=false;$('note').textContent=t(CAM?'noteCam':'noteNo');
-  if(ok||r.T>r.L.end*.6){if(standing(plan))store.set('stood',store.get('stood',0)+1);snap={pace:{...pc()},level};const l=store.get('log',[]);l.push({d:day(),at:Date.now(),s:Math.round(r.T),p:plan,cam,r:Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,v.map(x=>+x.v.toFixed(2))]))});store.set('log',l.slice(-600));report(cam);$('done').hidden=false;$('done').scrollIntoView({behavior:'smooth'})}
+  if(ok||r.T>r.L.end*.6){if(standing(plan))store.set('stood',store.get('stood',0)+1);snap={pace:{...pc()},level};const l=store.get('log',[]);l.push({d:day(),at:Date.now(),s:Math.round(r.T),p:plan,cam,b:[pc().in,pc().out],n:r.reps,r:Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,v.map(x=>+x.v.toFixed(2))]))});store.set('log',l.slice(-600));report(cam);$('done').hidden=false;$('done').scrollIntoView({behavior:'smooth'})}
   days();}
 function post(feel){const l=store.get('log',[]),x=l[l.length-1];if(!x)return;const n=new Set(l.map(e=>e.d)).size,ids=[...new Set(PLANS[x.p]||[])].filter(i=>i!=='arrive'&&i!=='sink');
   $('post').textContent=t('post',{d:n,p:(NAME[lang][x.p]||[''])[0],m:clock(x.s),f:feel?W[lang].pf[feel]:'',x:ids.map(i=>M[i][lang][0].toLowerCase()).join(lang==='zh'?'、':', ')})}
@@ -401,7 +434,8 @@ let snap=null;
 $('hard').onclick=e=>{const h=e.target.dataset.h;if(!h||!snap)return;const p=snap.pace,add={easy:[.2,.5,1],right:[.05,.2,0],much:[-.4,-.7,-1]}[h];pace={in:lim(p.in+add[0],2.5,5.5),out:lim(p.out+add[1],3,8)};level=lim(snap.level+add[2],0,5);
   const l=store.get('log',[]);if(l.length){l[l.length-1].hard=h;if(h==='right'&&l.slice(-3).length===3&&l.slice(-3).every(x=>x.hard==='right'))level=lim(snap.level+1,0,5);store.set('log',l)}store.set('pace',pace);store.set('level',level);
   $('hard').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===e.target)));page();$('hardMsg').textContent=t({easy:'ne',right:'nr',much:'nm'}[h],{i:f1(pace.in),o:f1(pace.out)})};
-function report(cam){$('hardMsg').textContent='';document.querySelectorAll('#hard button').forEach(x=>x.setAttribute('aria-pressed','false'));post();const b=$('rep');b.textContent='';document.querySelectorAll('#feel button').forEach(x=>x.setAttribute('aria-pressed','false'));$('feelMsg').textContent='';if(!cam)return;
+$('loudR').onclick=e=>{const l=e.target.dataset.l;if(!l)return;const f={loud:.72,soundOk:1,low:1.35}[l];for(const k of'vbs')vol[k]=lim(was[k]*f,.03,1);saveVol();$('loudR').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===e.target)));$('loudMsg').textContent=t('loudOk',{m:$('mix').textContent})};let was=vol;
+function report(cam){was={...vol};$('loudMsg').textContent='';document.querySelectorAll('#loudR button').forEach(x=>x.setAttribute('aria-pressed','false'));$('hardMsg').textContent='';document.querySelectorAll('#hard button').forEach(x=>x.setAttribute('aria-pressed','false'));post();const b=$('rep');b.textContent='';document.querySelectorAll('#feel button').forEach(x=>x.setAttribute('aria-pressed','false'));$('feelMsg').textContent='';if(!cam)return;
   for(const id of new Set(PLANS[plan]))if(range[id]){const s=stats[id],row=document.createElement('div'),n=document.createElement('b'),p=document.createElement('p');n.textContent=M[id][lang][0];row.append(n);
     if(!s?.length){p.textContent=t('unseen');row.append(p);b.append(row);continue}
     const avg=a=>a.reduce((q,x)=>q+x.v,0)/a.length,v=avg(s),m=document.createElement('span'),i=document.createElement('i');m.className='m';i.style.width=Math.round(v*100)+'%';m.append(i);
@@ -421,13 +455,14 @@ function draw(){requestAnimationFrame(draw);const w=cv.clientWidth,h=cv.clientHe
   if(run&&camOn&&vid?.videoWidth){const k=Math.max(w/vid.videoWidth,h/vid.videoHeight),iw=vid.videoWidth*k,ih=vid.videoHeight*k,ox=(w-iw)/2,oy=Math.min(0,(vh-ih)/2);
     g.save();g.translate(w,0);g.scale(-1,1);g.drawImage(vid,ox,oy,iw,ih);g.restore();g.fillStyle='#0b3b3e33';g.fillRect(0,0,w,h);
     if(seen&&performance.now()-seen.at<600){const q=k=>{const a=seen.lm[I[k]];return[ox+(1-a.x)*iw,oy+a.y*ih,a.visibility??1]};g.lineCap='round';g.lineWidth=6;g.strokeStyle='#dcebe4cc';
-      for(const[a,b]of[['ls','rs'],['ls','lb'],['lb','lw'],['rs','rb'],['rb','rw']]){const x=q(a),y=q(b);if(x[2]<.4||y[2]<.4)continue;g.beginPath();g.moveTo(x[0],x[1]);g.lineTo(y[0],y[1]);g.stroke()}
-      for(const k of['ls','rs','lb','rb','lw','rw','nose']){const x=q(k);if(x[2]<.4)continue;g.fillStyle='#ff7a3d';g.beginPath();g.arc(x[0],x[1],8,0,7);g.fill()}}
+      for(const[a,b]of[['ls','rs'],['ls','lb'],['lb','lw'],['rs','rb'],['rb','rw'],['ls','lh'],['rs','rh'],['lh','rh'],['lh','lk'],['lk','la'],['rh','rk'],['rk','ra'],['le','ly'],['ly','ry'],['ry','re']]){const x=q(a),y=q(b);if(x[2]<.4||y[2]<.4)continue;g.beginPath();g.moveTo(x[0],x[1]);g.lineTo(y[0],y[1]);g.stroke()}
+      for(const k in I){const x=q(k);if(x[2]<.5)continue;g.fillStyle='#ff7a3d';g.beginPath();g.arc(x[0],x[1],['le','re','ly','ry','nose'].includes(k)?4:8,0,7);g.fill()}}
     const r=Math.min(w,vh)*.21;g.save();g.beginPath();g.roundRect(w-r*2-16,56,r*2,r*2.1,20);g.clip();g.translate(w-r*2-16,56);const q=r*.5;land(g,r*2,r*2.1,T,r*.12,r*2.02,q*.8);figure(g,r,r*2.02-2.72*q*.78,q*.78,p);g.restore();
   }else{const on=run||tune,S=on?Math.min(vh*.2,w*.23):Math.min(h*.15,w*.2),fl=on?vh*(step===0?.925:.965):h*.955;land(g,w,h,T,on?58:w<700?112:150,fl,S);if(step>0)sideFig(g,w*.45,fl,S,step,T);else{figure(g,w*.5,fl-2.72*S,S,p);if(step===0)guides(g,w*.5,fl,S)}}
   if(tune){const a=tune.down?Math.min(1,(performance.now()-tune.t)/4000):tune.in?Math.max(0,1-(performance.now()-tune.t)/4500):0,R=Math.min(44,w*.11),x=R+18,y=vh-R-8;g.fillStyle='#ffffffa0';g.beginPath();g.arc(x,y,R,0,7);g.fill();g.fillStyle='#ff7a3d';g.beginPath();g.arc(x,y,R*(.3+.62*a),0,7);g.fill()}
-  if(run){const s=run.seg,k=s?.kind==='rep'?lift(u):0;const R=Math.min(34,w*.08),x=R+18,y=vh-R-8;g.fillStyle='#ffffff55';g.beginPath();g.arc(x,y,R,0,7);g.fill();g.fillStyle='#ff7a3d';g.beginPath();g.arc(x,y,R*(.3+.62*k),0,7);g.fill();
-    $('left').textContent=t('left',{t:clock(run.L.end-run.T)});$('brt').textContent=s?.kind==='rep'?t(u<fi()+.04?'in':'out'):s?.kind==='intro'?t('watch'):'';$('bar').firstElementChild.style.width=100*run.T/run.L.end+'%';$('tip').textContent=run.T-run.tipAt<5?run.tip:''}}
+  if(film?.on&&run?.seg){const z=Math.max(15,w*.045),a='Day '+film.n+'  ·  '+M[run.seg.id].en[0];g.font='600 '+z+'px Figtree,system-ui,sans-serif';const tw=g.measureText(a).width;g.fillStyle='#0b3b3ecc';g.beginPath();g.roundRect(14,h-z*3.1,tw+z*1.5,z*2.1,z);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(a,14+z*.75,h-z*2.05);g.textBaseline='alphabetic'}
+  if(run){const s=run.seg,J=s?.kind==='rep'?beat(s.id,lim(u,0,1)):null,k=J?J.ball:0;const R=Math.min(34,w*.08),x=R+18,y=vh-R-8;g.fillStyle='#ffffff55';g.beginPath();g.arc(x,y,R,0,7);g.fill();g.fillStyle='#ff7a3d';g.beginPath();g.arc(x,y,R*(.3+.62*k),0,7);g.fill();
+    $('left').textContent=t('left',{t:clock(run.L.end-run.T)});$('brt').textContent=J?t(J.in?'in':'out'):s?.kind==='intro'?t('watch'):'';$('bar').firstElementChild.style.width=100*run.T/run.L.end+'%';$('tip').textContent=run.T-run.tipAt<5?run.tip:''}}
 async function eyes(){if(camOn&&run&&!busy&&vid?.readyState>=2){busy=true;try{await pose.send({image:vid})}catch(e){}busy=false}setTimeout(eyes,camOn?30:400)}
 
 /* ---------- check-in ---------- */
@@ -436,12 +471,40 @@ function days(){const l=store.get('log',[]),has=new Set(l.map(x=>x.d));let n=0,o
   $('streak').textContent=n>1?t('streak',{n}):n?t('streak1'):t('streak0');const b=$('days');b.textContent='';for(let i=13;i>=0;i--){const e=document.createElement('i');if(has.has(day(i)))e.className='y';if(!i)e.classList.add('t');e.title=day(i);b.append(e)}
   const c=day(13),r=l.filter(x=>x.d>=c);$('tally').textContent=t('tally',{n:r.length,m:Math.round(l.reduce((a,x)=>a+x.s,0)/60)})}
 
+/* ---------- progress ---------- */
+let ex=store.get('ex','push');
+function progress(){const l=store.get('log',[]).filter(x=>x.b),by=new Map();l.forEach(x=>by.set(x.d,x.b[0]+x.b[1]));const v=[...by].slice(-14),mx=Math.max(8,...v.map(x=>x[1])),b=$('pb');b.textContent='';for(const[d,n]of v){const e=document.createElement('div'),i=document.createElement('i');e.textContent=n.toFixed(1);e.title=d;i.style.height=Math.round(n/mx*100)+'px';e.append(i);b.append(e)}b.hidden=!v.length;
+  $('pn').textContent=v.length?t('progN',{a:([...by][0][1]).toFixed(1),b:v[v.length-1][1].toFixed(1),n:l.reduce((a,x)=>a+(x.n||0),0)}):t('prog0');
+  const S=store.get('str',[]),m=S.filter(x=>x.e===ex),td=m.filter(x=>x.d===day()).map(x=>x.n),best=Math.max(0,...m.map(x=>x.n));chips($('exs'),['push','pull','squats'],ex,t,k=>store.set('ex',ex=k));$('rpl').textContent=t(ex);
+  $('st').textContent=t('setsT',{x:td.join(' + ')||'0'});const avg=td.length?Math.min(...td):0;$('sn').textContent=t('setsN',{b:best,n:!td.length?(best?t('n2',{x:best}):t('n0')):td.length<3?t('n1',{x:avg}):t('n2',{x:best+1})})}
+$('addSet').onclick=()=>{const n=Math.round(+$('rp').value);if(!(n>0&&n<=200))return;const S=store.get('str',[]);S.push({d:day(),e:ex,n,at:Date.now()});store.set('str',S.slice(-2000));progress()};
+/* ---------- one spoken command at a time ---------- */
+const Ear=window.SpeechRecognition||window.webkitSpeechRecognition;let ear=null;
+function order(x){x=x.toLowerCase();const has=(...w)=>w.some(q=>x.includes(q)),one=has('rain','background','water','brook','雨','背景','溪')?['s']:has('bell','bowl','钟','钵')?['b']:has('voice','talk','说话','人声')?['v']:['s','b','v'];
+  if(has('quiet','soft','lower','less','too loud','小声','小一点','轻一点','太响','太吵')){one.forEach(k=>vol[k]=lim(vol[k]*.72,.03,1));return saveVol()}
+  if(has('loud','higher','more','hear','大声','大一点','响一点','听不')){one.forEach(k=>vol[k]=lim(vol[k]*1.35,.05,1));return saveVol()}
+  if(has('slow','慢')){repace(1.15);return 1}if(has('fast','quick','快')){repace(.88);return 1}
+  if(has('stop','end','finish','停','结束')){finish(false);return 1}if(has('next','skip','下一')){$('next').onclick();return 1}
+  if(has('again','repeat','back','再','重')){const i=run.seg?.i??0,g=run.L.find(q=>q.i===i);run.T=g.at;run.i=-1;return 1}if(has('pause','wait','暂停','等')){if(!run.paused)$('pause').onclick();return 1}return 0}
+function saveVol(){store.set('mix4',vol);setVol();knobs();mixText();return 1}
+const knobs=()=>{for(const[i,k]of[['vv','v'],['vb','b'],['vs2','s'],['vt','t'],['vd','d']])$(i).value=vol[k]};
+$('talk').onclick=()=>{if(!Ear||!run)return;if(ear){ear.stop();return}const e=ear=new Ear();e.lang=lang==='zh'?'zh-CN':'en-US';e.maxAlternatives=3;const was=run.paused;run.paused=true;bgBus?.gain.setTargetAtTime(.0001,ac.currentTime,.1);$('talk').setAttribute('aria-pressed','true');let ok=false,txt='';
+  e.onresult=v=>{for(const a of v.results[0]){txt=a.transcript;if(run&&order(txt)){ok=true;break}}};
+  e.onend=e.onerror=()=>{if(!ear)return;ear=null;$('talk').setAttribute('aria-pressed','false');setVol();if(run){if(!/pause|wait|暂停|等/i.test(ok?txt:''))run.paused=was;run.last=performance.now();run.tip=ok?t('heard',{x:txt}):t('notHeard');run.tipAt=run.T;label()}};try{e.start()}catch(x){e.onend()}};
+/* ---------- today's short video: the recorder runs only for a few seconds of each move ---------- */
+let film=null;
+function filmStart(){film=null;if(!CAM||!$('clipOn').checked||!cv.captureStream)return;const type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!type)return;const st=cv.captureStream(24);audio();const d=ac.createMediaStreamDestination();bgBus.connect(d);bellBus.connect(d);d.stream.getAudioTracks().forEach(x=>st.addTrack(x));
+  const m=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:3.5e6}),c=[];m.ondataavailable=e=>e.data.size&&c.push(e.data);m.onstop=()=>{bgBus.disconnect(d);bellBus.disconnect(d);if(!film?.keep||!c.length)return;const ext=type.includes('mp4')?'mp4':'webm',b=new Blob(c,{type:type.split(';')[0]}),f=new File([b],'desk-tai-chi-'+day()+'.'+ext,{type:b.type}),u=URL.createObjectURL(b);$('cv').src=u;$('saveV').href=u;$('saveV').download=f.name;$('clip').hidden=false;const can=navigator.canShare?.({files:[f]});$('shareV').hidden=!can;$('shareV').onclick=()=>navigator.share({files:[f],text:$('post').textContent}).catch(()=>{})};m.start(1000);m.pause();film={m,on:false,n:new Set(store.get('log',[]).map(x=>x.d).concat(day())).size}}
+function filmTick(){if(!film||!run)return;const s=run.seg,x=s?.kind==='rep'&&s.r===Math.min(1,s.R-1)?run.T-s.at:-1,on=x>.2&&x<Math.min(6,s.d-.3)&&!run.paused;if(on!==film.on){film.on=on;try{on?film.m.resume():film.m.pause()}catch(e){}}}
+function filmEnd(keep){if(!film)return;film.keep=keep;try{film.m.stop()}catch(e){}}
+
 /* ---------- page ---------- */
 function chips(box,list,now,name,pick){box.textContent='';for(const k of list){const b=document.createElement('button');b.type='button';b.textContent=name(k);b.setAttribute('aria-pressed',String(k==now));b.onclick=()=>{pick(k);page()};box.append(b)}}
 function page(){document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('lang').textContent=lang==='en'?'中文':'English';
   chips($('lens'),Object.keys(PLANS),plan,k=>k,k=>store.set('plan',plan=k));
   [...$('lens').children].forEach((b,i)=>{const k=Object.keys(PLANS)[i],e=document.createElement('small'),q=document.createElement('span');b.textContent=NAME[lang][k][0];q.textContent=clock(build(k).end);e.textContent=NAME[lang][k][1];b.append(q,e)});$('go').textContent=t('go1',{n:NAME[lang][plan][0]});
   chips($('snds'),['brook','rain','drip','wind','snow','off'],snd,t,k=>{store.set('snd',snd=k);if(!run){sound(k);clearTimeout(pre);pre=setTimeout(()=>run||hush(),14000)}});
+  chips($('timesR'),[3,5,8],times,k=>t('x'+k),k=>store.set('times',times=k));progress();$('clipBox').hidden=!CAM||!window.MediaRecorder;$('talk').hidden=$('talkN').hidden=!Ear;
   chips($('poss'),['stand','sit'],pos,t,k=>store.set('pos',pos=k));chips($('who'),['man','woman'],look.w,t,k=>{look.w=k;store.set('look',look)});
   const c=$('cols');c.textContent='';KN.forEach((k,i)=>{const b=document.createElement('button');b.type='button';b.style.background=k[0];b.setAttribute('aria-label','Sweater '+(i+1));b.setAttribute('aria-pressed',String(i===look.c));b.onclick=()=>{look.c=i;store.set('look',look);page()};c.append(b)});
   $('pace').textContent=pace?t('pace',{i:f1(pace.in),o:f1(pace.out),l:level+1}):t('paceNo');
@@ -450,9 +513,9 @@ function page(){document.documentElement.lang=lang;document.querySelectorAll('[d
   chips($('vs'),VO[lang],vname[lang],t,k=>{vname[lang]=k;store.set('vname',vname);audio();loadVoice(k).then(()=>say(M.shrug[lang][2],1))});if(!vox[vname[lang]])loadVoice(vname[lang]);
   mixText();days();label()}
 $('lang').onclick=()=>{store.set('lang',lang=lang==='en'?'zh':'en');quiet();page()};
-for(const[i,k]of[['vv','v'],['vb','b'],['vs2','s'],['vt','t'],['vd','d']]){$(i).value=vol[k];$(i).oninput=e=>{vol[k]=+e.target.value;store.set('mix3',vol);audio();setVol();mixText()};$(i).onchange=()=>{if(k==='v')say(t('tunedS'),1);if(k==='b')ding(1);if('std'.includes(k)&&!run&&!want){sound(snd);clearTimeout(pre);pre=setTimeout(()=>run||hush(),14000)}}}
+for(const[i,k]of[['vv','v'],['vb','b'],['vs2','s'],['vt','t'],['vd','d']]){$(i).value=vol[k];$(i).oninput=e=>{vol[k]=+e.target.value;store.set('mix4',vol);audio();setVol();mixText()};$(i).onchange=()=>{if(k==='v')say(t('tunedS'),1);if(k==='b')ding(1);if('std'.includes(k)&&!run&&!want){sound(snd);clearTimeout(pre);pre=setTimeout(()=>run||hush(),14000)}}}
 function mixText(){$('mix').textContent=t('mix',Object.fromEntries('vbstd'.split('').map(k=>[k,Math.round(vol[k]*100)])))}
-$('calm').onclick=()=>{Object.assign(vol,QUIET);store.set('mix3',vol);for(const[i,k]of[['vv','v'],['vb','b'],['vs2','s'],['vt','t'],['vd','d']])$(i).value=vol[k];audio();setVol();mixText()};
+$('calm').onclick=()=>{Object.assign(vol,QUIET);store.set('mix4',vol);for(const[i,k]of[['vv','v'],['vb','b'],['vs2','s'],['vt','t'],['vd','d']])$(i).value=vol[k];audio();setVol();mixText()};
 $('go').onclick=()=>start(false);$('goCam').onclick=()=>start(true);
 $('slow').onclick=()=>repace(1.12);$('fast').onclick=()=>repace(.9);$('retune').onclick=()=>measure();$('skip').onclick=()=>endTune('');
 {const b=$('press');b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);breathe(true)};b.onpointerup=b.onpointercancel=()=>breathe(false);b.oncontextmenu=e=>e.preventDefault();b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();breathe(true)}};b.onkeyup=e=>{if(e.key===' '||e.key==='Enter')breathe(false)}}
@@ -469,9 +532,9 @@ $('next').onclick=()=>{const L=run.L,c=run.seg?run.seg.i:-1,n=L.find(x=>x.i>c);r
 $('stop').onclick=()=>finish(false);addEventListener('keydown',e=>{if(e.key==='Escape'){if(run)finish(false);else if(tune){tune.then=null;hush();endTune('')}}});
 $('feel').onclick=e=>{const f=e.target.dataset.f;if(!f)return;const l=store.get('log',[]);if(l.length){l[l.length-1].feel=f;store.set('log',l)}$('feel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===e.target)));post(f);$('feelMsg').textContent=t({looser:'fl',same:'fs',worse:'fw'}[f])};
 loadVoice(vname[lang]);
-page();draw();eyes();setInterval(tick,60);
+page();draw();eyes();setInterval(tick,60);setInterval(filmTick,120);
 if(CAM&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__desk={dict:l=>({M:Object.fromEntries(Object.entries(M).map(([k,m])=>[k,[m[l][2],m[l][3]||'']])),IO:IO[l],ST:ST[l],W:W[l]}),words:l=>[...Object.values(M).flatMap(m=>[m[l][2],m[l][3]]),...Object.values(IO[l]).flat(),...ST[l][1],ST[l][2],...['ready','fin','see','who','tiltL','tiltR','tuneT','tunedS','slowU','in','out','camNo','bellN'].map(k=>W[l][k]),...W[l].good].filter(Boolean),vox,get ac(){return ac},get pace(){return pace},get level(){return level},repace,watch,start,get run(){return run},get stats(){return stats},set cam(v){camOn=v},jump:x=>run.T=x,build,judgeNow:()=>judge(run.seg)};
+window.__desk={order,beat,CNT,dict:l=>({M:Object.fromEntries(Object.entries(M).map(([k,m])=>[k,[m[l][2],m[l][3]||'']])),IO:IO[l],ST:ST[l],W:W[l],CNT:CNT[l]}),words:l=>[...Object.values(M).flatMap(m=>[m[l][2],m[l][3]]),...Object.values(IO[l]).flat(),...ST[l][1],ST[l][2],...['ready','fin','see','who','tiltL','tiltR','tuneT','tunedS','slowU','in','out','camNo','bellN'].map(k=>W[l][k]),...W[l].good].filter(Boolean),vox,get ac(){return ac},get pace(){return pace},get level(){return level},repace,watch,start,get run(){return run},get stats(){return stats},set cam(v){camOn=v},jump:x=>run.T=x,build,judgeNow:()=>judge(run.seg)};
 }
 </script>
 </body></html>

@@ -1,5 +1,5 @@
 // Pages: newest first, cached copy when offline. Model files: cached after first use.
-const CACHE='desk-tai-chi-v3';
+const CACHE='desk-tai-chi-v4';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==location.origin)return;
